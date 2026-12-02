@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ZorroStrategies.props - recette commune (x86 Zorro / x64 Zorro64). Source UNIQUE de verite. Importe APRES Microsoft.Cpp.props. -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Label="ZorroConfig">
+    <ZorroLocation Condition="'$(ZorroLocation)'==''">C:\Zorro</ZorroLocation>
+    <ZorroStrategyFolder Condition="'$(ZorroStrategyFolder)'==''">Strategy</ZorroStrategyFolder>
+    <!-- true (defaut) : avant chaque build, fermer Zorro APRES confirmation (sinon la DLL reste verrouillee). false pour desactiver. -->
+    <ZorroAutoClose Condition="'$(ZorroAutoClose)'==''">true</ZorroAutoClose>
+  </PropertyGroup>
+  <PropertyGroup>
+    <OutDir>$(SolutionDir)bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)tmp\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>$(ProjectName)</TargetName>
+    <TargetName Condition="'$(Platform)'=='x64'">$(ProjectName)64</TargetName>
+    <!-- Ordre : MSVC/SDK, puis ..\Includes (en-tetes du projet, dont CA_BrokerCommands.h), puis Zorro EN DERNIER
+         (ses en-tetes Lite-C stdio.h/windows.h ne doivent pas masquer le SDK). -->
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)..\Includes;$(ZorroLocation)\include</IncludePath>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <FloatingPointModel>Strict</FloatingPointModel>
+      <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
+      <PreprocessorDefinitions>_WINDLL;_MBCS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <ImportLibrary>$(IntDir)$(TargetName).lib</ImportLibrary>
+    </Link>
+    <PostBuildEvent>
+      <Message>Copie de $(TargetFileName) vers $(ZorroLocation)\$(ZorroStrategyFolder)\</Message>
+      <Command>if not exist "$(ZorroLocation)\$(ZorroStrategyFolder)" mkdir "$(ZorroLocation)\$(ZorroStrategyFolder)"
+copy /Y "$(TargetPath)" "$(ZorroLocation)\$(ZorroStrategyFolder)\$(TargetFileName)"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <!-- PRE-BUILD : fermer Zorro avec confirmation (popup) pour liberer la DLL. Desactivable : ZorroAutoClose=false. -->
+  <ItemDefinitionGroup Condition="'$(ZorroAutoClose)'!='false'">
+    <PreBuildEvent>
+      <Message>Verification de Zorro (fermeture avec confirmation si necessaire)...</Message>
+      <Command>powershell -NoProfile -ExecutionPolicy Bypass -File "$(SolutionDir)..\Tools\Close-ZorroIfRunning.ps1"
+if errorlevel 1 exit /b 1</Command>
+    </PreBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Platform)'=='Win32'">
+    <ClCompile><PreprocessorDefinitions>WIN32;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link><GenerateDebugInformation>true</GenerateDebugInformation></Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="$(ZorroLocation)\Source\VC++\ZorroDLL.cpp" />
+  </ItemGroup>
+</Project>

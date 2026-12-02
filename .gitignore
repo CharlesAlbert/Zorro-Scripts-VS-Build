@@ -1,0 +1,15 @@
+Archives-Zorro-Scripts-VS-Build/
+# Sorties de build (regenerables) sous VisualStudio\
+VisualStudio/bin/
+VisualStudio/tmp/
+VisualStudio/.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.VC.opendb
+
+# Les fichiers GENERES (ZorroStrategies.props, *.vcxproj, *.sln) sont ici versionnes par defaut (pratiques a ouvrir).
+# Pour NE PAS les versionner et toujours les regenerer, decommente :
+# VisualStudio/*.vcxproj
+# VisualStudio/*.sln
+# VisualStudio/ZorroStrategies.props
