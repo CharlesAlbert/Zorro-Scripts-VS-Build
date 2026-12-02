@@ -1,4 +1,5 @@
 Archives-Zorro-Scripts-VS-Build/
+ScriptsSrc/
 # Sorties de build (regenerables) sous VisualStudio\
 VisualStudio/bin/
 VisualStudio/tmp/
